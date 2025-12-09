@@ -64,7 +64,7 @@ function DashboardContent() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-neutral-950 text-neutral-50">
       <Header />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -73,13 +73,13 @@ function DashboardContent() {
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-6 bg-secondary-50 border border-secondary-200 rounded-lg p-4 flex items-center justify-between"
+            className="mb-6 bg-secondary-900/20 border border-secondary-500/20 rounded-lg p-4 flex items-center justify-between"
           >
             <div className="flex items-center gap-3">
               <span className="text-2xl">👋</span>
               <div>
-                <p className="font-semibold text-secondary-900">Demo Mode</p>
-                <p className="text-sm text-secondary-700">You're viewing sample data. Connect your Strava to see your real activities.</p>
+                <p className="font-semibold text-secondary-200">Demo Mode</p>
+                <p className="text-sm text-secondary-400">You're viewing sample data. Connect your Strava to see your real activities.</p>
               </div>
             </div>
             <Button size="sm" onClick={() => window.location.href = '/'}>
@@ -91,8 +91,8 @@ function DashboardContent() {
         {/* Header Section */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-neutral-900">Dashboard</h1>
-            <p className="text-neutral-600 mt-1">Track your fitness progress over time</p>
+            <h1 className="text-3xl font-bold text-neutral-100">Dashboard</h1>
+            <p className="text-neutral-400 mt-1">Track your fitness progress over time</p>
           </div>
           <Button onClick={handleSync} disabled={syncing}>
             {syncing ? (
@@ -144,36 +144,36 @@ function DashboardContent() {
 
         {/* Charts Section */}
         <div className="grid md:grid-cols-2 gap-6 mb-8">
-          <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
-            <h2 className="text-lg font-semibold text-neutral-900 mb-4">Pace Trend</h2>
+          <div className="bg-neutral-900/50 rounded-xl shadow-lg border border-white/5 p-6 backdrop-blur-sm">
+            <h2 className="text-lg font-semibold text-neutral-100 mb-4">Pace Trend</h2>
             <PaceChart activities={mockActivities} />
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
-            <h2 className="text-lg font-semibold text-neutral-900 mb-4">Weekly Distance</h2>
+          <div className="bg-neutral-900/50 rounded-xl shadow-lg border border-white/5 p-6 backdrop-blur-sm">
+            <h2 className="text-lg font-semibold text-neutral-100 mb-4">Weekly Distance</h2>
             <DistanceChart activities={mockActivities} />
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6 mb-8">
-          <h2 className="text-lg font-semibold text-neutral-900 mb-4">Elevation Gain</h2>
+        <div className="bg-neutral-900/50 rounded-xl shadow-lg border border-white/5 p-6 mb-8 backdrop-blur-sm">
+          <h2 className="text-lg font-semibold text-neutral-100 mb-4">Elevation Gain</h2>
           <ElevationChart activities={mockActivities} />
         </div>
 
         {/* Activity List */}
-        <div className="bg-white rounded-xl shadow-sm border border-neutral-200 overflow-hidden">
-          <div className="px-6 py-4 border-b border-neutral-200">
-            <h2 className="text-xl font-semibold text-neutral-900">Recent Activities</h2>
+        <div className="bg-neutral-900/50 rounded-xl shadow-lg border border-white/5 overflow-hidden backdrop-blur-sm">
+          <div className="px-6 py-4 border-b border-white/5">
+            <h2 className="text-xl font-semibold text-neutral-100">Recent Activities</h2>
           </div>
 
-          <div className="divide-y divide-neutral-200">
+          <div className="divide-y divide-white/5">
             {mockActivities.slice(0, 20).map((activity, index) => (
               <ActivityRow key={activity.id} activity={activity} index={index} />
             ))}
           </div>
 
           {mockActivities.length > 20 && (
-            <div className="px-6 py-4 bg-neutral-50 border-t border-neutral-200 text-center">
+            <div className="px-6 py-4 bg-neutral-900/50 border-t border-white/5 text-center">
               <Button variant="ghost" size="sm">
                 Load More Activities
               </Button>
@@ -198,18 +198,18 @@ function StatsCard({ title, value, icon, trend }: StatsCardProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6"
+      className="bg-neutral-900/50 rounded-xl shadow-lg border border-white/5 p-6 backdrop-blur-sm"
     >
       <div className="flex items-start justify-between mb-4">
         <div className="text-3xl">{icon}</div>
         {trend && (
-          <span className="text-xs font-medium text-success-600 bg-success-50 px-2 py-1 rounded-full">
+          <span className="text-xs font-medium text-success-400 bg-success-500/10 px-2 py-1 rounded-full">
             {trend}
           </span>
         )}
       </div>
-      <p className="text-sm text-neutral-600 mb-1">{title}</p>
-      <p className="text-2xl font-bold text-neutral-900">{value}</p>
+      <p className="text-sm text-neutral-400 mb-1">{title}</p>
+      <p className="text-2xl font-bold text-neutral-100">{value}</p>
     </motion.div>
   );
 }
@@ -229,14 +229,14 @@ function ActivityRow({ activity, index }: ActivityRowProps) {
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, delay: index * 0.03 }}
-      className="px-6 py-4 hover:bg-neutral-50 transition-colors"
+      className="px-6 py-4 hover:bg-white/5 transition-colors"
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4 flex-1">
           <div className="text-2xl">{getActivityIcon(activity.type)}</div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-neutral-900 truncate">{activity.name}</h3>
-            <p className="text-sm text-neutral-600">
+            <h3 className="font-semibold text-neutral-200 truncate">{activity.name}</h3>
+            <p className="text-sm text-neutral-400">
               {formattedDate} at {formattedTime}
             </p>
           </div>
@@ -244,34 +244,34 @@ function ActivityRow({ activity, index }: ActivityRowProps) {
 
         <div className="flex items-center gap-6 text-sm">
           <div className="text-right">
-            <p className="font-semibold text-neutral-900">
+            <p className="font-semibold text-neutral-200">
               {metersToKilometers(activity.distance).toFixed(2)} km
             </p>
-            <p className="text-neutral-600">Distance</p>
+            <p className="text-neutral-500">Distance</p>
           </div>
 
           <div className="text-right">
-            <p className="font-semibold text-neutral-900">
+            <p className="font-semibold text-neutral-200">
               {secondsToHMS(activity.movingTime)}
             </p>
-            <p className="text-neutral-600">Time</p>
+            <p className="text-neutral-500">Time</p>
           </div>
 
           {activity.averagePace && (
             <div className="text-right">
-              <p className="font-semibold text-neutral-900">
+              <p className="font-semibold text-neutral-200">
                 {paceToString(activity.averagePace)} /km
               </p>
-              <p className="text-neutral-600">Pace</p>
+              <p className="text-neutral-500">Pace</p>
             </div>
           )}
 
           {activity.totalElevationGain && (
             <div className="text-right">
-              <p className="font-semibold text-neutral-900">
+              <p className="font-semibold text-neutral-200">
                 {Math.round(activity.totalElevationGain)} m
               </p>
-              <p className="text-neutral-600">Elevation</p>
+              <p className="text-neutral-500">Elevation</p>
             </div>
           )}
         </div>
@@ -283,10 +283,10 @@ function ActivityRow({ activity, index }: ActivityRowProps) {
 export default function DashboardPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
+      <div className="min-h-screen bg-neutral-950 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500 mx-auto mb-4"></div>
-          <p className="text-neutral-600">Loading dashboard...</p>
+          <p className="text-neutral-400">Loading dashboard...</p>
         </div>
       </div>
     }>

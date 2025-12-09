@@ -100,7 +100,7 @@ function CompareContent() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-neutral-950 text-neutral-50">
       <Header />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -109,13 +109,13 @@ function CompareContent() {
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-6 bg-secondary-50 border border-secondary-200 rounded-lg p-4"
+            className="mb-6 bg-secondary-900/20 border border-secondary-500/20 rounded-lg p-4"
           >
             <div className="flex items-center gap-3">
               <span className="text-2xl">👋</span>
               <div>
-                <p className="font-semibold text-secondary-900">Demo Mode</p>
-                <p className="text-sm text-secondary-700">You're viewing sample comparison data.</p>
+                <p className="font-semibold text-secondary-200">Demo Mode</p>
+                <p className="text-sm text-secondary-400">You're viewing sample comparison data.</p>
               </div>
             </div>
           </motion.div>
@@ -123,8 +123,8 @@ function CompareContent() {
 
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-neutral-900">Compare Performance</h1>
-          <p className="text-neutral-600 mt-1">Compare your fitness metrics across different time periods</p>
+          <h1 className="text-3xl font-bold text-neutral-100">Compare Performance</h1>
+          <p className="text-neutral-400 mt-1">Compare your fitness metrics across different time periods</p>
         </div>
 
         {/* Time Period Selectors */}
@@ -146,8 +146,8 @@ function CompareContent() {
         </div>
 
         {/* Metric Selector */}
-        <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6 mb-8">
-          <h2 className="text-lg font-semibold text-neutral-900 mb-4">Select Metric to Compare</h2>
+        <div className="bg-neutral-900/50 rounded-xl shadow-lg border border-white/5 p-6 mb-8 backdrop-blur-sm">
+          <h2 className="text-lg font-semibold text-neutral-100 mb-4">Select Metric to Compare</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <MetricButton
               label="Distance"
@@ -177,8 +177,8 @@ function CompareContent() {
         </div>
 
         {/* Comparison Chart */}
-        <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
-          <h2 className="text-lg font-semibold text-neutral-900 mb-6">Comparison Results</h2>
+        <div className="bg-neutral-900/50 rounded-xl shadow-lg border border-white/5 p-6 backdrop-blur-sm">
+          <h2 className="text-lg font-semibold text-neutral-100 mb-6">Comparison Results</h2>
           <ComparisonChart
             period1Data={period1Data}
             period2Data={period2Data}
@@ -187,9 +187,9 @@ function CompareContent() {
         </div>
 
         {/* Insights */}
-        <div className="mt-8 bg-linear-to-br from-primary-50 to-secondary-50 rounded-xl p-6 border border-primary-100">
-          <h3 className="text-lg font-semibold text-neutral-900 mb-3">📊 Key Insights</h3>
-          <div className="space-y-2 text-sm text-neutral-700">
+        <div className="mt-8 bg-linear-to-br from-primary-500/10 to-secondary-500/10 rounded-xl p-6 border border-primary-500/20">
+          <h3 className="text-lg font-semibold text-neutral-100 mb-3">📊 Key Insights</h3>
+          <div className="space-y-2 text-sm text-neutral-300">
             <p>• You completed <strong>{period1Stats.activities}</strong> activities in {period1Data.label}</p>
             <p>• Compared to <strong>{period2Stats.activities}</strong> activities in {period2Data.label}</p>
             <p>• Total distance changed by <strong>{((period1Stats.distance - period2Stats.distance) / period2Stats.distance * 100).toFixed(1)}%</strong></p>
@@ -231,12 +231,12 @@ interface PeriodSelectorProps {
 
 function PeriodSelector({ title, value, onChange, stats, color }: PeriodSelectorProps) {
   const colorClasses = color === 'primary'
-    ? 'border-primary-200 bg-primary-50'
-    : 'border-secondary-200 bg-secondary-50';
+    ? 'border-primary-500/30 bg-primary-500/5'
+    : 'border-secondary-500/30 bg-secondary-500/5';
 
   return (
-    <div className={`bg-white rounded-xl shadow-sm border-2 ${colorClasses} p-6`}>
-      <h3 className="text-lg font-semibold text-neutral-900 mb-4">{title}</h3>
+    <div className={`bg-neutral-900/50 rounded-xl shadow-lg border ${colorClasses} p-6 backdrop-blur-sm`}>
+      <h3 className="text-lg font-semibold text-neutral-100 mb-4">{title}</h3>
 
       <div className="space-y-2 mb-4">
         <label className="flex items-center gap-2 cursor-pointer">
@@ -248,7 +248,7 @@ function PeriodSelector({ title, value, onChange, stats, color }: PeriodSelector
             onChange={(e) => onChange(e.target.value as TimeRange)}
             className="text-primary-500 focus:ring-primary-500"
           />
-          <span className="text-sm text-neutral-700">Last 30 Days</span>
+          <span className="text-sm text-neutral-300">Last 30 Days</span>
         </label>
         <label className="flex items-center gap-2 cursor-pointer">
           <input
@@ -259,7 +259,7 @@ function PeriodSelector({ title, value, onChange, stats, color }: PeriodSelector
             onChange={(e) => onChange(e.target.value as TimeRange)}
             className="text-primary-500 focus:ring-primary-500"
           />
-          <span className="text-sm text-neutral-700">30-60 Days Ago</span>
+          <span className="text-sm text-neutral-300">30-60 Days Ago</span>
         </label>
         <label className="flex items-center gap-2 cursor-pointer">
           <input
@@ -270,28 +270,28 @@ function PeriodSelector({ title, value, onChange, stats, color }: PeriodSelector
             onChange={(e) => onChange(e.target.value as TimeRange)}
             className="text-primary-500 focus:ring-primary-500"
           />
-          <span className="text-sm text-neutral-700">60-90 Days Ago</span>
+          <span className="text-sm text-neutral-300">60-90 Days Ago</span>
         </label>
       </div>
 
-      <div className="pt-4 border-t border-neutral-200 space-y-2 text-sm">
+      <div className="pt-4 border-t border-white/10 space-y-2 text-sm">
         <div className="flex justify-between">
-          <span className="text-neutral-600">Activities:</span>
-          <span className="font-semibold text-neutral-900">{stats.activities}</span>
+          <span className="text-neutral-400">Activities:</span>
+          <span className="font-semibold text-neutral-100">{stats.activities}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-neutral-600">Distance:</span>
-          <span className="font-semibold text-neutral-900">{stats.distance} km</span>
+          <span className="text-neutral-400">Distance:</span>
+          <span className="font-semibold text-neutral-100">{stats.distance} km</span>
         </div>
         {stats.avgPace > 0 && (
           <div className="flex justify-between">
-            <span className="text-neutral-600">Avg Pace:</span>
-            <span className="font-semibold text-neutral-900">{stats.avgPace.toFixed(2)} min/km</span>
+            <span className="text-neutral-400">Avg Pace:</span>
+            <span className="font-semibold text-neutral-100">{stats.avgPace.toFixed(2)} min/km</span>
           </div>
         )}
         <div className="flex justify-between">
-          <span className="text-neutral-600">Elevation:</span>
-          <span className="font-semibold text-neutral-900">{stats.elevation} m</span>
+          <span className="text-neutral-400">Elevation:</span>
+          <span className="font-semibold text-neutral-100">{stats.elevation} m</span>
         </div>
       </div>
     </div>
@@ -309,14 +309,14 @@ function MetricButton({ label, icon, active, onClick }: MetricButtonProps) {
   return (
     <button
       onClick={onClick}
-      className={`flex flex-col items-center justify-center gap-2 p-4 rounded-lg border-2 transition-all ${
+      className={`flex flex-col items-center justify-center gap-2 p-4 rounded-lg border transition-all ${
         active
-          ? 'border-primary-500 bg-primary-50 shadow-sm'
-          : 'border-neutral-200 bg-white hover:border-neutral-300'
+          ? 'border-primary-500 bg-primary-500/10 shadow-lg shadow-primary-900/20'
+          : 'border-white/10 bg-neutral-800/50 hover:border-white/20 hover:bg-neutral-800'
       }`}
     >
       <span className="text-2xl">{icon}</span>
-      <span className={`text-sm font-semibold ${active ? 'text-primary-700' : 'text-neutral-700'}`}>
+      <span className={`text-sm font-semibold ${active ? 'text-primary-400' : 'text-neutral-400'}`}>
         {label}
       </span>
     </button>
@@ -326,10 +326,10 @@ function MetricButton({ label, icon, active, onClick }: MetricButtonProps) {
 export default function ComparePage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
+      <div className="min-h-screen bg-neutral-950 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500 mx-auto mb-4"></div>
-          <p className="text-neutral-600">Loading comparison...</p>
+          <p className="text-neutral-400">Loading comparison...</p>
         </div>
       </div>
     }>

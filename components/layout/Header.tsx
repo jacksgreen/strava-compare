@@ -12,15 +12,15 @@ export function Header() {
   const isActive = (path: string) => pathname === path;
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-neutral-200 shadow-sm">
+    <header className="sticky top-0 z-50 bg-neutral-950/80 backdrop-blur-md border-b border-white/5 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-linear-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white text-lg font-bold">
-              S
+          <Link href="/" className="flex items-center gap-3">
+            <div className="relative h-8 w-8 overflow-hidden rounded-lg shadow-lg shadow-primary-500/20 ring-1 ring-white/10">
+               <img src="/logo.png" alt="Logo" className="h-full w-full object-cover" />
             </div>
-            <span className="font-bold text-xl text-neutral-900">Strava Compare</span>
+            <span className="font-bold text-xl text-neutral-100 tracking-tight">Strava Compare</span>
           </Link>
 
           {/* Navigation */}
@@ -29,8 +29,8 @@ export function Header() {
               href="/dashboard"
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 isActive('/dashboard')
-                  ? 'bg-primary-50 text-primary-600'
-                  : 'text-neutral-600 hover:bg-neutral-100'
+                  ? 'bg-primary-500/10 text-primary-400'
+                  : 'text-neutral-400 hover:bg-white/5 hover:text-neutral-200'
               }`}
             >
               Dashboard
@@ -39,8 +39,8 @@ export function Header() {
               href="/compare"
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 isActive('/compare')
-                  ? 'bg-primary-50 text-primary-600'
-                  : 'text-neutral-600 hover:bg-neutral-100'
+                  ? 'bg-primary-500/10 text-primary-400'
+                  : 'text-neutral-400 hover:bg-white/5 hover:text-neutral-200'
               }`}
             >
               Compare
@@ -51,7 +51,7 @@ export function Header() {
           <div className="flex items-center gap-3">
             {session ? (
               <>
-                <span className="text-sm text-neutral-600 hidden sm:block">
+                <span className="text-sm text-neutral-400 hidden sm:block">
                   {session.user?.name || session.user?.email}
                 </span>
                 <Button
