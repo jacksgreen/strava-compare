@@ -1,0 +1,133 @@
+// Prisma schema for Strava Fitness Comparison App
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// NextAuth.js Models
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+
+  // Strava-specific fields
+  stravaId      Int?      @unique
+  stravaProfile Json?     // Store raw Strava profile data
+
+  accounts      Account[]
+  sessions      Session[]
+  activities    Activity[]
+  syncHistory   SyncHistory[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([stravaId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// Strava Activity Model
+model Activity {
+  id                    String   @id @default(cuid())
+  userId                String
+  stravaActivityId      BigInt   @unique
+
+  // Basic info
+  name                  String
+  type                  String   // Run, Ride, Swim, etc.
+  startDate             DateTime
+  timezone              String?
+
+  // Distance and time
+  distance              Float    // meters
+  movingTime            Int      // seconds
+  elapsedTime           Int      // seconds
+
+  // Performance metrics
+  averageSpeed          Float?   // m/s
+  maxSpeed              Float?   // m/s
+  averageHeartrate      Float?
+  maxHeartrate          Float?
+  averageCadence        Float?
+
+  // Elevation
+  totalElevationGain    Float?   // meters
+  elevHigh              Float?
+  elevLow               Float?
+
+  // Additional data
+  calories              Float?
+  deviceName            String?
+
+  // Computed fields
+  averagePace           Float?   // min/km for runs (computed)
+
+  // Raw data from Strava (for future expansion)
+  rawData               Json?
+
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([userId, startDate(sort: Desc)])
+  @@index([userId, type, startDate(sort: Desc)])
+  @@index([stravaActivityId])
+}
+
+// Sync History Model
+model SyncHistory {
+  id              String   @id @default(cuid())
+  userId          String
+  syncedAt        DateTime @default(now())
+  activitiesCount Int
+  success         Boolean
+  errorMessage    String?
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, syncedAt(sort: Desc)])
+}
