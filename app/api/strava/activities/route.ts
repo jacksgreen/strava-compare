@@ -83,8 +83,14 @@ export async function GET(request: NextRequest) {
       prisma.activity.count({ where }),
     ]);
 
+    // Convert BigInt to string for JSON serialization
+    const serializedActivities = activities.map(activity => ({
+      ...activity,
+      stravaActivityId: activity.stravaActivityId.toString(),
+    }));
+
     return NextResponse.json({
-      activities,
+      activities: serializedActivities,
       totalCount,
       limit,
       offset,

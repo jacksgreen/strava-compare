@@ -1,30 +1,81 @@
 'use client';
 
 import { useSession } from 'next-auth/react';
-import { useSearchParams } from 'next/navigation';
-import { useState, useMemo, Suspense } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Header } from '@/components/layout/Header';
 import { Button } from '@/components/ui/Button';
 import { ComparisonChart } from '@/components/charts/ComparisonChart';
-import { generateMockActivities, type MockActivity } from '@/lib/mock-data';
 import { metersToKilometers } from '@/lib/strava/utils';
-import { subDays, subMonths, format } from 'date-fns';
-import { motion } from 'framer-motion';
+import { subDays } from 'date-fns';
+
+interface Activity {
+  id: string;
+  stravaActivityId: string; // Changed from bigint to string for JSON serialization
+  name: string;
+  type: string;
+  startDate: Date;
+  timezone: string | null;
+  distance: number;
+  movingTime: number;
+  elapsedTime: number;
+  averageSpeed: number | null;
+  maxSpeed: number | null;
+  averageHeartrate: number | null;
+  maxHeartrate: number | null;
+  averageCadence: number | null;
+  totalElevationGain: number | null;
+  elevHigh: number | null;
+  elevLow: number | null;
+  calories: number | null;
+  deviceName: string | null;
+  averagePace: number | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
 
 type TimeRange = 'last30' | 'last60' | 'last90' | 'custom';
 type Metric = 'distance' | 'activities' | 'pace' | 'elevation';
 
 function CompareContent() {
   const { data: session } = useSession();
-  const searchParams = useSearchParams();
-  const isDemoMode = searchParams?.get('demo') === 'true';
-
-  const useMockData = isDemoMode || !session;
-  const mockActivities = useMemo(() => useMockData ? generateMockActivities(100) : [], [useMockData]);
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const [selectedMetric, setSelectedMetric] = useState<Metric>('distance');
   const [period1Range, setPeriod1Range] = useState<TimeRange>('last30');
   const [period2Range, setPeriod2Range] = useState<TimeRange>('last60');
+
+  // Fetch activities from API
+  useEffect(() => {
+    const fetchActivities = async () => {
+      if (!session) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/strava/activities?limit=500');
+        const data = await response.json();
+
+        if (response.ok) {
+          // Convert date strings to Date objects
+          const parsedActivities = data.activities.map((activity: any) => ({
+            ...activity,
+            startDate: new Date(activity.startDate),
+            createdAt: new Date(activity.createdAt),
+            updatedAt: new Date(activity.updatedAt),
+          }));
+          setActivities(parsedActivities);
+        }
+      } catch (error) {
+        console.error('Failed to fetch activities:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchActivities();
+  }, [session]);
 
   // Calculate date ranges
   const today = new Date();
@@ -46,18 +97,22 @@ function CompareContent() {
   const period2Dates = getPeriodDates(period2Range);
 
   // Filter activities by period
-  const period1Activities = mockActivities.filter(a => {
-    const date = new Date(a.startDate);
-    return date >= period1Dates.start && date <= period1Dates.end;
-  });
+  const period1Activities = useMemo(() => {
+    return activities.filter(a => {
+      const date = new Date(a.startDate);
+      return date >= period1Dates.start && date <= period1Dates.end;
+    });
+  }, [activities, period1Dates.start, period1Dates.end]);
 
-  const period2Activities = mockActivities.filter(a => {
-    const date = new Date(a.startDate);
-    return date >= period2Dates.start && date <= period2Dates.end;
-  });
+  const period2Activities = useMemo(() => {
+    return activities.filter(a => {
+      const date = new Date(a.startDate);
+      return date >= period2Dates.start && date <= period2Dates.end;
+    });
+  }, [activities, period2Dates.start, period2Dates.end]);
 
   // Calculate stats for each period
-  const calculateStats = (activities: MockActivity[]) => {
+  const calculateStats = (activities: Activity[]) => {
     const totalDistance = activities.reduce((sum, a) => sum + a.distance, 0);
     const totalElevation = activities.reduce((sum, a) => sum + (a.totalElevationGain || 0), 0);
 
@@ -87,7 +142,7 @@ function CompareContent() {
     ...period2Stats,
   };
 
-  if (!useMockData && !session) {
+  if (!session) {
     return (
       <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
         <div className="text-center">
@@ -99,28 +154,22 @@ function CompareContent() {
     );
   }
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-neutral-950 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500 mx-auto mb-4"></div>
+          <p className="text-neutral-400">Loading your activities...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-50">
       <Header />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Demo Banner */}
-        {isDemoMode && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-6 bg-secondary-900/20 border border-secondary-500/20 rounded-lg p-4"
-          >
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">👋</span>
-              <div>
-                <p className="font-semibold text-secondary-200">Demo Mode</p>
-                <p className="text-sm text-secondary-400">You're viewing sample comparison data.</p>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-neutral-100">Compare Performance</h1>
@@ -324,16 +373,5 @@ function MetricButton({ label, icon, active, onClick }: MetricButtonProps) {
 }
 
 export default function ComparePage() {
-  return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-neutral-950 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500 mx-auto mb-4"></div>
-          <p className="text-neutral-400">Loading comparison...</p>
-        </div>
-      </div>
-    }>
-      <CompareContent />
-    </Suspense>
-  );
+  return <CompareContent />;
 }

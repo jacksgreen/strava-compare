@@ -29,16 +29,6 @@ model Account {
   @@index([userId])
 }
 
-model Session {
-  id           String   @id @default(cuid())
-  sessionToken String   @unique
-  userId       String
-  expires      DateTime
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-}
-
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -51,7 +41,6 @@ model User {
   stravaProfile Json?     // Store raw Strava profile data
 
   accounts      Account[]
-  sessions      Session[]
   activities    Activity[]
   syncHistory   SyncHistory[]
 
@@ -59,14 +48,6 @@ model User {
   updatedAt     DateTime  @updatedAt
 
   @@index([stravaId])
-}
-
-model VerificationToken {
-  identifier String
-  token      String   @unique
-  expires    DateTime
-
-  @@unique([identifier, token])
 }
 
 // Strava Activity Model

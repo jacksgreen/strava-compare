@@ -1,12 +1,16 @@
 'use client';
 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { MockActivity } from '@/lib/mock-data';
-import { format, startOfWeek, endOfWeek } from 'date-fns';
+import { format, startOfWeek } from 'date-fns';
 import { metersToKilometers } from '@/lib/strava/utils';
 
+interface Activity {
+  startDate: Date;
+  distance: number;
+}
+
 interface DistanceChartProps {
-  activities: MockActivity[];
+  activities: Activity[];
 }
 
 export function DistanceChart({ activities }: DistanceChartProps) {

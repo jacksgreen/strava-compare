@@ -17,13 +17,44 @@ export const authOptions: NextAuthOptions = {
           approval_prompt: "auto",
         },
       },
-      token: "https://www.strava.com/oauth/token",
+      token: {
+        url: "https://www.strava.com/oauth/token",
+        async request(context) {
+          const response = await fetch("https://www.strava.com/oauth/token", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body: new URLSearchParams({
+              client_id: process.env.STRAVA_CLIENT_ID!,
+              client_secret: process.env.STRAVA_CLIENT_SECRET!,
+              code: context.params.code!,
+              grant_type: "authorization_code",
+            }),
+          });
+
+          const tokens = await response.json();
+
+          if (!response.ok) {
+            console.error("Token exchange failed:", tokens);
+            throw new Error(`Token exchange failed: ${JSON.stringify(tokens)}`);
+          }
+
+          // Remove the 'athlete' field as it's not part of the standard OAuth token response
+          // and will cause issues with the Prisma adapter
+          const { athlete, ...cleanTokens } = tokens;
+
+          return { tokens: cleanTokens };
+        },
+      },
       userinfo: "https://www.strava.com/api/v3/athlete",
       profile(profile) {
+        // Generate a unique email if Strava doesn't provide one
+        const email = profile.email || `${profile.id}@strava.local`;
         return {
           id: profile.id.toString(),
           name: `${profile.firstname} ${profile.lastname}`,
-          email: profile.email || null,
+          email: email,
           image: profile.profile || profile.profile_medium || null,
           stravaId: profile.id,
         };
@@ -59,15 +90,25 @@ export const authOptions: NextAuthOptions = {
       return session;
     },
     async signIn({ user, account, profile }) {
-      if (account?.provider === "strava" && profile) {
-        // Update user with Strava profile data
-        await prisma.user.update({
-          where: { id: user.id },
-          data: {
-            stravaId: (profile as any).id,
-            stravaProfile: profile as any,
-          },
-        });
+      // The PrismaAdapter handles user creation automatically
+      // We'll update the Strava-specific fields after the user is created
+      if (account?.provider === "strava" && profile && user?.email) {
+        try {
+          // Small delay to ensure the adapter has finished creating the user
+          await new Promise(resolve => setTimeout(resolve, 100));
+
+          // Update user with Strava profile data using email as the key
+          await prisma.user.update({
+            where: { email: user.email },
+            data: {
+              stravaId: (profile as any).id,
+              stravaProfile: profile as any,
+            },
+          });
+        } catch (error) {
+          console.error("Error updating user with Strava data:", error);
+          // Don't fail the sign-in if this update fails
+        }
       }
       return true;
     },

@@ -1,11 +1,16 @@
 'use client';
 
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { MockActivity } from '@/lib/mock-data';
 import { format } from 'date-fns';
 
+interface Activity {
+  startDate: Date;
+  totalElevationGain: number | null;
+  name: string;
+}
+
 interface ElevationChartProps {
-  activities: MockActivity[];
+  activities: Activity[];
 }
 
 export function ElevationChart({ activities }: ElevationChartProps) {

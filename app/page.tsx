@@ -3,7 +3,6 @@
 import { signIn, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import Link from 'next/link';
 import { useEffect } from 'react';
 
 export default function Home() {
@@ -74,7 +73,7 @@ export default function Home() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.8 }}
-            className="flex flex-col sm:flex-row gap-5 justify-center items-center"
+            className="flex justify-center items-center"
           >
             <button
               onClick={() => signIn('strava', { callbackUrl: '/dashboard' })}
@@ -87,16 +86,6 @@ export default function Home() {
               </svg>
               <span>Connect with Strava</span>
             </button>
-
-            <Link
-              href="/dashboard?demo=true"
-              className="inline-flex items-center gap-2 bg-white/5 text-neutral-200 px-8 py-4 rounded-xl font-semibold text-lg border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all hover:-translate-y-0.5 backdrop-blur-sm"
-            >
-              <span>View Demo</span>
-              <svg className="h-5 w-5 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
           </motion.div>
 
           {/* Features */}

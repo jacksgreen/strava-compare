@@ -1,11 +1,17 @@
 'use client';
 
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { MockActivity } from '@/lib/mock-data';
 import { format } from 'date-fns';
 
+interface Activity {
+  type: string;
+  startDate: Date;
+  averagePace: number | null;
+  name: string;
+}
+
 interface PaceChartProps {
-  activities: MockActivity[];
+  activities: Activity[];
 }
 
 export function PaceChart({ activities }: PaceChartProps) {

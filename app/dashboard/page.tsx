@@ -1,37 +1,79 @@
 'use client';
 
 import { useSession } from 'next-auth/react';
-import { useSearchParams } from 'next/navigation';
-import { useState, useMemo, Suspense } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Header } from '@/components/layout/Header';
 import { Button } from '@/components/ui/Button';
-import { generateMockActivities, calculateMockStats, type MockActivity } from '@/lib/mock-data';
 import { getActivityIcon, metersToKilometers, secondsToHMS, paceToString } from '@/lib/strava/utils';
 import { PaceChart } from '@/components/charts/PaceChart';
 import { DistanceChart } from '@/components/charts/DistanceChart';
 import { ElevationChart } from '@/components/charts/ElevationChart';
 import { motion } from 'framer-motion';
 
+interface Activity {
+  id: string;
+  stravaActivityId: string; // Changed from bigint to string for JSON serialization
+  name: string;
+  type: string;
+  startDate: Date;
+  timezone: string | null;
+  distance: number;
+  movingTime: number;
+  elapsedTime: number;
+  averageSpeed: number | null;
+  maxSpeed: number | null;
+  averageHeartrate: number | null;
+  maxHeartrate: number | null;
+  averageCadence: number | null;
+  totalElevationGain: number | null;
+  elevHigh: number | null;
+  elevLow: number | null;
+  calories: number | null;
+  deviceName: string | null;
+  averagePace: number | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 function DashboardContent() {
   const { data: session } = useSession();
-  const searchParams = useSearchParams();
-  const isDemoMode = searchParams?.get('demo') === 'true';
-
-  // Use mock data in demo mode or when not authenticated
-  const useMockData = isDemoMode || !session;
-  const mockActivities = useMemo(() => useMockData ? generateMockActivities(100) : [], [useMockData]);
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
 
-  const handleSync = async () => {
-    if (useMockData) {
-      setSyncing(true);
-      // Simulate sync delay
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      setSyncing(false);
-      alert('Demo mode - no sync needed!');
-      return;
-    }
+  // Fetch activities from API
+  useEffect(() => {
+    const fetchActivities = async () => {
+      if (!session) {
+        setLoading(false);
+        return;
+      }
 
+      try {
+        const response = await fetch('/api/strava/activities?limit=200');
+        const data = await response.json();
+
+        if (response.ok) {
+          // Convert date strings to Date objects
+          const parsedActivities = data.activities.map((activity: any) => ({
+            ...activity,
+            startDate: new Date(activity.startDate),
+            createdAt: new Date(activity.createdAt),
+            updatedAt: new Date(activity.updatedAt),
+          }));
+          setActivities(parsedActivities);
+        }
+      } catch (error) {
+        console.error('Failed to fetch activities:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchActivities();
+  }, [session]);
+
+  const handleSync = async () => {
     setSyncing(true);
     try {
       const response = await fetch('/api/strava/sync', { method: 'POST' });
@@ -39,6 +81,18 @@ function DashboardContent() {
 
       if (response.ok) {
         alert(`Successfully synced ${data.syncedCount} activities!`);
+        // Refetch activities after sync
+        const activitiesResponse = await fetch('/api/strava/activities?limit=200');
+        const activitiesData = await activitiesResponse.json();
+        if (activitiesResponse.ok) {
+          const parsedActivities = activitiesData.activities.map((activity: any) => ({
+            ...activity,
+            startDate: new Date(activity.startDate),
+            createdAt: new Date(activity.createdAt),
+            updatedAt: new Date(activity.updatedAt),
+          }));
+          setActivities(parsedActivities);
+        }
       } else {
         alert(`Sync failed: ${data.error}`);
       }
@@ -49,9 +103,20 @@ function DashboardContent() {
     }
   };
 
-  const stats = useMemo(() => calculateMockStats(mockActivities), [mockActivities]);
+  const stats = useMemo(() => {
+    const totalDistance = activities.reduce((sum, a) => sum + a.distance, 0);
+    const totalTime = activities.reduce((sum, a) => sum + a.movingTime, 0);
+    const totalElevation = activities.reduce((sum, a) => sum + (a.totalElevationGain || 0), 0);
 
-  if (!useMockData && !session) {
+    return {
+      totalActivities: activities.length,
+      totalDistance: Math.round(totalDistance),
+      totalTime: Math.round(totalTime),
+      totalElevation: Math.round(totalElevation),
+    };
+  }, [activities]);
+
+  if (!session) {
     return (
       <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
         <div className="text-center">
@@ -63,31 +128,22 @@ function DashboardContent() {
     );
   }
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-neutral-950 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500 mx-auto mb-4"></div>
+          <p className="text-neutral-400">Loading your activities...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-50">
       <Header />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Demo Banner */}
-        {isDemoMode && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-6 bg-secondary-900/20 border border-secondary-500/20 rounded-lg p-4 flex items-center justify-between"
-          >
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">👋</span>
-              <div>
-                <p className="font-semibold text-secondary-200">Demo Mode</p>
-                <p className="text-sm text-secondary-400">You're viewing sample data. Connect your Strava to see your real activities.</p>
-              </div>
-            </div>
-            <Button size="sm" onClick={() => window.location.href = '/'}>
-              Connect Strava
-            </Button>
-          </motion.div>
-        )}
-
         {/* Header Section */}
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -146,18 +202,18 @@ function DashboardContent() {
         <div className="grid md:grid-cols-2 gap-6 mb-8">
           <div className="bg-neutral-900/50 rounded-xl shadow-lg border border-white/5 p-6 backdrop-blur-sm">
             <h2 className="text-lg font-semibold text-neutral-100 mb-4">Pace Trend</h2>
-            <PaceChart activities={mockActivities} />
+            <PaceChart activities={activities} />
           </div>
 
           <div className="bg-neutral-900/50 rounded-xl shadow-lg border border-white/5 p-6 backdrop-blur-sm">
             <h2 className="text-lg font-semibold text-neutral-100 mb-4">Weekly Distance</h2>
-            <DistanceChart activities={mockActivities} />
+            <DistanceChart activities={activities} />
           </div>
         </div>
 
         <div className="bg-neutral-900/50 rounded-xl shadow-lg border border-white/5 p-6 mb-8 backdrop-blur-sm">
           <h2 className="text-lg font-semibold text-neutral-100 mb-4">Elevation Gain</h2>
-          <ElevationChart activities={mockActivities} />
+          <ElevationChart activities={activities} />
         </div>
 
         {/* Activity List */}
@@ -166,18 +222,26 @@ function DashboardContent() {
             <h2 className="text-xl font-semibold text-neutral-100">Recent Activities</h2>
           </div>
 
-          <div className="divide-y divide-white/5">
-            {mockActivities.slice(0, 20).map((activity, index) => (
-              <ActivityRow key={activity.id} activity={activity} index={index} />
-            ))}
-          </div>
-
-          {mockActivities.length > 20 && (
-            <div className="px-6 py-4 bg-neutral-900/50 border-t border-white/5 text-center">
-              <Button variant="ghost" size="sm">
-                Load More Activities
-              </Button>
+          {activities.length === 0 ? (
+            <div className="px-6 py-12 text-center">
+              <p className="text-neutral-400 mb-4">No activities found. Click "Sync Activities" to import your Strava data.</p>
             </div>
+          ) : (
+            <>
+              <div className="divide-y divide-white/5">
+                {activities.slice(0, 20).map((activity, index) => (
+                  <ActivityRow key={activity.id} activity={activity} index={index} />
+                ))}
+              </div>
+
+              {activities.length > 20 && (
+                <div className="px-6 py-4 bg-neutral-900/50 border-t border-white/5 text-center">
+                  <Button variant="ghost" size="sm">
+                    Load More Activities
+                  </Button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </main>
@@ -215,7 +279,7 @@ function StatsCard({ title, value, icon, trend }: StatsCardProps) {
 }
 
 interface ActivityRowProps {
-  activity: MockActivity;
+  activity: Activity;
   index: number;
 }
 
@@ -281,16 +345,5 @@ function ActivityRow({ activity, index }: ActivityRowProps) {
 }
 
 export default function DashboardPage() {
-  return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-neutral-950 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500 mx-auto mb-4"></div>
-          <p className="text-neutral-400">Loading dashboard...</p>
-        </div>
-      </div>
-    }>
-      <DashboardContent />
-    </Suspense>
-  );
+  return <DashboardContent />;
 }
